@@ -164,14 +164,6 @@ extern volatile __stm32_backup_sram_section struct backup_store backup;
 #endif
 
 static int loader(const struct shell *sh) {
-#ifdef CONFIG_ARCH_POSIX
-	uintptr_t base_addr = CONFIG_ARDUINO_NATIVE_SKETCH_BASE;
-
-	char header[SKETCH_HEADER_LEN] = {0};
-	if (native_sketch_loaded()) {
-		memcpy(header, (const void *)base_addr, sizeof(header));
-	}
-#else
 #if defined(CONFIG_FLASH_MAP)
 	const struct flash_area *fa;
 	int rc;
@@ -202,7 +194,6 @@ static int loader(const struct shell *sh) {
 #else
 	memcpy(header, (const void *)base_addr, sizeof(header));
 #endif
-#endif /* CONFIG_ARCH_POSIX */
 
 	bool sketch_valid = true;
 	struct sketch_header_v1 *sketch_hdr = (struct sketch_header_v1 *)(header + 7);
