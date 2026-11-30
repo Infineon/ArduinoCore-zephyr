@@ -47,3 +47,46 @@ For the exact macro definitions, refer to
 
 .. TODO: document I2C/Wire (SDA, SCL, SDA1, SCL1) and SPI (MOSI, MISO, etc.)
    macros once verified working on this board.
+
+KIT-PSC3M5-EVK
+==============
+
+(The `Infineon KIT-PSC3M5-EVK <https://www.infineon.com/evaluation-board/kit-psc3m5-evk>`_
+(PSOC™ Control C3M5) is another supported board for the PSOC™ family.
+
+- FQBN: ``infineon:zephyr_psc3m5:kit_psc3m5_evk``
+- Silicon: PSC3M5GPS2DBZC4A
+
+Pinout Diagram
+---------------
+
+.. image:: img/KIT_PSC3M5_EVK_Pinout.png
+   :width: 600
+
+Macros
+------
+
+For the exact macro definitions, refer to
+``variants/kit_psc3m5_evk_psc3m5gps2dbzc4a_m33/variant.h``. General rules:
+
+- Every exposed GPIO pin from the pinout has a macro identical to the
+  documentation name, e.g. ``P17_3``, ``P16_0``, ``P15_3``, etc.
+- Digital pins have a macro in the format ``Dx``, where ``x`` is the index of
+  the Arduino pin in the range [0, 47], e.g. ``D0``, ``D15``, ``D47``, etc.
+- Analog pins have a macro in the format ``Ax``, where ``x`` is the index of
+  the Arduino pin in the range [0, 15], e.g. ``A0``, ``A1``, ``A15``, etc.
+- Onboard LED and button macros are:
+
+  - ``LED_BUILTIN`` / ``LED_BUILTIN_1``: the primary onboard LED (same pin,
+    two names). ``LED_BUILTIN_2`` is the second, distinct onboard LED.
+  - ``LED_BUILTIN_ACTIVE``: the logic level that turns an onboard LED on.
+  - ``LED_RED`` / ``LED_GREEN`` / ``LED_BLUE``: the individual channels of
+    the onboard RGB LED.
+  - ``BTN_BUILTIN``: the onboard user button (``SW1``).
+
+- Expansion header pins include the macros as printed on the board:
+  ``SERIAL_INTx`` where ``x`` is the index in the range [0, 3], e.g.
+  ``SERIAL_INT0``.
+
+.. TODO: document I2C/Wire (SDA, SCL, SDA1, SCL1) and SPI (MOSI, MISO, etc.)
+   macros once verified working on this board.
