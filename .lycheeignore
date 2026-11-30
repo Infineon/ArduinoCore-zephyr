@@ -11,12 +11,15 @@
 /pulls$
 
 # README.md: paths to tools/scripts that were relocated upstream (extra/ ->
-# tools/) and a plural/singular mismatch (boards -> boards.txt, firmware ->
-# firmwares); fixing these belongs in an upstream PR, not here.
+# tools/) and a plural/singular mismatch (boards -> boards.txt); fixing these
+# belongs in an upstream PR, not here.
 /boards$
 /extra/zephyr-sketch-tool$
 /extra/sync-zephyr-artifacts$
-/firmware$
+
+# README.md: the firmwares/ output folder is gitignored and only created by
+# the build scripts, so it never exists in a fresh checkout (see .gitignore).
+/firmwares$
 
 # libraries/Camera/README.md: dead docs/ link, present upstream as well.
 /libraries/Camera/docs$
