@@ -86,7 +86,6 @@ jobs:
       fail-fast: false
       matrix:
         branch:
-          - edge-main
           - control-main
     steps:
       - uses: actions/checkout@v7
