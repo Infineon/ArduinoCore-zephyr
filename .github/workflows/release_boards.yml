@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
     env:
-      RELEASE_BRANCHES: edge-main control-main
+      RELEASE_BRANCHES: ifx-main edge-main control-main
     steps:
 
       - uses: actions/checkout@v6
@@ -162,7 +162,7 @@ jobs:
       - name: Find successful package build for this commit
         id: build_run
         run: |
-          RUN_ID=$(gh run list --workflow "package_core.yml" --json databaseId,headSha,conclusion,createdAt \
+          RUN_ID=$(gh run list --workflow "ifx_package_core.yml" --json databaseId,headSha,conclusion,createdAt \
             --jq "[.[] | select(.headSha == \"${{ github.sha }}\" and .conclusion == \"success\")] | sort_by(.createdAt) | last | .databaseId")
           if [ -z "${RUN_ID}" ] || [ "${RUN_ID}" == "null" ]; then
             echo "::error::No successful 'Package, test and upload core' run found for commit ${{ github.sha }}. Push/re-run it before releasing." >&2
