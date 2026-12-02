@@ -5,14 +5,12 @@ on:
   push:
     branches:
       - ifx-main
-      - edge-main
       - control-main
     tags:
       - '*'
   pull_request:
     branches:
       - ifx-main
-      - edge-main
       - control-main
   schedule:
     - cron: '30 3 * * 4' # Run every Thursday at 3:30 AM UTC
