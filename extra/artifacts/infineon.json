@@ -1,0 +1,5 @@
+{
+  "name": "Infineon Boards",
+  "architecture": "zephyr_infineon",
+  "category": "Contributed"
+}
