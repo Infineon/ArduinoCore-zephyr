@@ -19,5 +19,5 @@
 # file is shared with upstream (this is a temporary, pre-upstream
 # artifact, see boards.txt).
 skip_for_this_board libraries/
-skip_for_this_board examples/01.Basics/AnalogReadSerial
-skip_for_this_board examples/04.Communication/SerialPassthrough
+skip_for_this_board examples/arduino-examples/examples/01.Basics/AnalogReadSerial
+skip_for_this_board examples/arduino-examples/examples/04.Communication/SerialPassthrough
