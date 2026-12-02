@@ -7,7 +7,7 @@ KIT-PSE84-AI
 The `Infineon KIT-PSE84-AI <https://www.infineon.com/evaluation-board/kit-pse84-ai>`_
 (PSOC™ Edge E84) is the first supported board for the PSOC™ Edge family.
 
-- FQBN: ``infineon:zephyr_pse84:kit_pse84_ai``
+- FQBN: ``infineon:zephyr_infineon:kit_pse84_ai``
 - Silicon: PSE846GPS2DBZC4A
 
 Pinout Diagram

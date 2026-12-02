@@ -68,8 +68,8 @@ Install the core and tools
 
 .. code-block:: bash
 
-   arduino-cli core install infineon:zephyr_pse84 \
-     --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_pse84_index.json
+   arduino-cli core install infineon:zephyr_infineon \
+     --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
 
 Local development
 ====================
@@ -80,7 +80,7 @@ symlink it into the sketchbook's hardware folder:
 .. code-block:: bash
 
    mkdir -p ~/Arduino/hardware/infineon
-   ln -s ~/ArduinoCore-zephyr ~/Arduino/hardware/infineon/zephyr_pse84
+   ln -s ~/ArduinoCore-zephyr ~/Arduino/hardware/infineon/zephyr_infineon
 
 The sketchbook hardware folder takes precedence over the installed package
 for the same FQBN. Remove the symlink to revert to the released core.
@@ -97,5 +97,5 @@ Uploading requires permission to open the serial port:
 .. code-block:: bash
 
    arduino-cli sketch new MySketch
-   arduino-cli compile -b infineon:zephyr_pse84:kit_pse84_ai MySketch
-   arduino-cli upload -b infineon:zephyr_pse84:kit_pse84_ai -p /dev/ttyACM0 MySketch
+   arduino-cli compile -b infineon:zephyr_infineon:kit_pse84_ai MySketch
+   arduino-cli upload -b infineon:zephyr_infineon:kit_pse84_ai -p /dev/ttyACM0 MySketch

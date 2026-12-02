@@ -768,7 +768,13 @@ kit_pse84_ai.build.zephyr_target=kit_pse84_ai/pse846gps2dbzc4a/m33
 kit_pse84_ai.build.zephyr_args=
 kit_pse84_ai.build.zephyr_hals=hal_infineon
 kit_pse84_ai.build.variant=kit_pse84_ai_pse846gps2dbzc4a_m33
-kit_pse84_ai.build.release_group=pse84
+kit_pse84_ai.build.release_group=infineon
+# build.artifact=infineon is a temporary, pre-upstream packaging grouping: it
+# gives Infineon its own standalone combined package (covering PSOC(tm) Edge
+# now, PSOC(tm) Control once merged) instead of the generic zephyr_contrib
+# bucket. Remove this line (falling back to the zephyr_contrib default) once
+# this board's support is merged upstream into arduino/ArduinoCore-zephyr.
+kit_pse84_ai.build.artifact=infineon
 kit_pse84_ai.build.feature_board=true
 kit_pse84_ai.build.ci_native_samples=blinky_arduino,hello_arduino,threads_arduino
 kit_pse84_ai.build.mcu=cortex-m33

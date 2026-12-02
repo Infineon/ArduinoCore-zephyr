@@ -15,11 +15,11 @@ name: Build native Zephyr samples (Infineon)
 on:
   push:
     branches:
-      - edge-main
+      - ifx-main
       - control-main
   pull_request:
     branches:
-      - edge-main
+      - ifx-main
       - control-main
 
 permissions:
