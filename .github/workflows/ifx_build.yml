@@ -16,12 +16,10 @@ on:
   push:
     branches:
       - ifx-main
-      - edge-main
       - control-main
   pull_request:
     branches:
       - ifx-main
-      - edge-main
       - control-main
 
 permissions:
