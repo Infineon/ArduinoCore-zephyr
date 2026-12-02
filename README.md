@@ -1,4 +1,4 @@
-[![Branch status](https://github.com/Infineon/ArduinoCore-zephyr/actions/workflows/package_core.yml/badge.svg?branch=ifx-main&event=push)](https://github.com/Infineon/ArduinoCore-zephyr/actions/workflows/package_core.yml?query=branch%3Aifx-main)
+[![Branch status](https://github.com/Infineon/ArduinoCore-zephyr/actions/workflows/ifx_package_core.yml/badge.svg?branch=ifx-main&event=push)](https://github.com/Infineon/ArduinoCore-zephyr/actions/workflows/ifx_package_core.yml?query=branch%3Aifx-main)
 
 # Infineon ArduinoCore-Zephyr
 
@@ -12,22 +12,17 @@ This repository hosts the enablement of Infineon microcontrollers in
 The [`ifx-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/ifx-main)
 branch extends the upstream project with the configuration and workflows needed
 to enable preliminary releases before the changes are officially merged
-upstream.
+upstream. PSOC™ Edge development currently happens directly on this branch;
+other microcontroller families get their own branch, rebased on top of
+`ifx-main`.
 
 ## Supported Infineon Microcontrollers
 
 Infineon support is currently being implemented for two microcontrollers families:
 
 * [**PSOC™ Edge**](https://www.infineon.com/products/microcontroller/32-bit-psoc-arm-cortex/32-bit-psoc-edge-arm): Development is hosted in the
-  [`edge-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/edge-main)
+  [`ifx-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/ifx-main)
   branch.
-
-> [!TIP]
-> The installation instructions for the basic PSOC™ Edge enablement, version
-> `0.0.1`, are temporarily available in the
-> [`psoc-edge-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/psoc-edge-main)
-> branch.
-
 
 * [**PSOC™ Control**](https://www.infineon.com/products/microcontroller/32-bit-psoc-arm-cortex/32-bit-psoc-control-arm-cortex-m33-mcu): Development is hosted in the
   [`control-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/control-main)
