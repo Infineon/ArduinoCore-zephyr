@@ -14,14 +14,12 @@ name: Package, test and upload core (Infineon)
 on:
   push:
     branches:
-      - edge-main
       - control-main
       - ifx-main
     tags-ignore:
       - 'tools/**' # do not run on tags created for tool releases
   pull_request:
     branches:
-      - edge-main
       - control-main
       - ifx-main
 
