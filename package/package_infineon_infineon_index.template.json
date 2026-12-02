@@ -7,8 +7,8 @@
       "email": "maker@infineon.com",
       "platforms": [
         {
-          "name": "Infineon PSOC Edge Boards",
-          "architecture": "zephyr_pse84",
+          "name": "Infineon Boards",
+          "architecture": "zephyr_infineon",
           "version": "",
           "category": "Contributed",
           "url": "",
