@@ -23,14 +23,14 @@
 
 &flash0 {
 	partitions {
-		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
 
-		/* Offset within flash0; keep the first 144 KiB for the loader. */
-		user_sketch: partition@24000 {
+		/* Offset within flash0; keep the first 160 KiB for the loader. */
+		user_sketch: partition@28000 {
+			compatible = "zephyr,mapped-partition";
 			label = "user_sketch";
-			reg = <0x24000 DT_SIZE_K(40)>;
+			reg = <0x28000 DT_SIZE_K(40)>;
 		};
 	};
 };
@@ -99,7 +99,7 @@
 };
 
 &slot0_partition {
-	reg = <0x12000000 DT_SIZE_K(144)>;
+	reg = <0x12000000 DT_SIZE_K(160)>;
 };
 
 &uart3 {
