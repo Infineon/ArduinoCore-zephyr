@@ -33,7 +33,7 @@ Install the core:
 
 .. code-block:: bash
 
-   arduino-cli core install infineon:zephyr_infineon --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
+   arduino-cli core install infineon:zephyr --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
 
 Confirm the core installed correctly:
 
@@ -42,17 +42,17 @@ Confirm the core installed correctly:
    arduino-cli core list
 
 The FQBN for the Infineon KIT-PSE84-AI (PSOC™ Edge E84) is
-``infineon:zephyr_infineon:kit_pse84_ai``.
+``infineon:zephyr:kit_pse84_ai``.
 
 Flash the loader:
 
 .. code-block:: bash
 
-   arduino-cli burn-bootloader -b infineon:zephyr_infineon:kit_pse84_ai
+   arduino-cli burn-bootloader -b infineon:zephyr:kit_pse84_ai
 
 Compile and upload a sketch:
 
 .. code-block:: bash
 
-   arduino-cli compile -b infineon:zephyr_infineon:kit_pse84_ai MySketch
-   arduino-cli upload -b infineon:zephyr_infineon:kit_pse84_ai -p <port> MySketch
+   arduino-cli compile -b infineon:zephyr:kit_pse84_ai MySketch
+   arduino-cli upload -b infineon:zephyr:kit_pse84_ai -p <port> MySketch
