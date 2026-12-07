@@ -69,7 +69,7 @@ Install the core and tools
 .. code-block:: bash
 
    arduino-cli core install infineon:zephyr \
-     --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
+     --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_zephyr_infineon_index.json
 
 Local development
 ====================
