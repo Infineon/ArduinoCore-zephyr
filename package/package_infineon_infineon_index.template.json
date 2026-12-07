@@ -8,7 +8,7 @@
       "platforms": [
         {
           "name": "Infineon Boards",
-          "architecture": "zephyr_infineon",
+          "architecture": "zephyr",
           "version": "",
           "category": "Contributed",
           "url": "",
