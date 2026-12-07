@@ -16,7 +16,7 @@
 #
 # A release group is only published if both of these exist:
 #   - at least one board with build.release_group=<group> in boards.txt
-#   - a matching package/package_infineon_<group>_index.template.json
+#   - a matching package/package_zephyr_<group>_index.template.json
 
 name: Release boards
 
@@ -73,8 +73,8 @@ jobs:
         id: groups
         run: |
           BOARD_GROUPS=$(extra/get_board_details.sh | jq -c '[.[] | select(.release_group != "") | .release_group] | unique')
-          TEMPLATE_GROUPS=$(basename -a package/package_infineon_*_index.template.json 2>/dev/null \
-            | sed -e 's/^package_infineon_//' -e 's/_index\.template\.json$//' \
+          TEMPLATE_GROUPS=$(basename -a package/package_zephyr_*_index.template.json 2>/dev/null \
+            | sed -e 's/^package_zephyr_//' -e 's/_index\.template\.json$//' \
             | jq -R -s -c 'split("\n") | map(select(length > 0))')
           GROUPS=$(jq -c -n --argjson boards "$BOARD_GROUPS" --argjson templates "$TEMPLATE_GROUPS" \
             '[$boards[] | select(. as $g | $templates | index($g))]')
@@ -242,7 +242,7 @@ jobs:
           SIZE=$(wc -c < "${ARTIFACT_PATH}")
           SHA256=$(sha256sum "${ARTIFACT_PATH}" | cut -d' ' -f1)
           URL="https://github.com/${GH_REPO}/releases/download/${TAG}/${TAR_BASENAME}"
-          TEMPLATE="package/package_infineon_${RELEASE_GROUP}_index.template.json"
+          TEMPLATE="package/package_zephyr_${RELEASE_GROUP}_index.template.json"
 
           python3 - <<EOF
           import json
@@ -257,7 +257,7 @@ jobs:
           p["checksum"] = "SHA-256:${SHA256}"
           p["size"] = "${SIZE}"
 
-          with open("release-assets/package_infineon_${RELEASE_GROUP}_index.json", "w") as f:
+          with open("release-assets/package_zephyr_${RELEASE_GROUP}_index.json", "w") as f:
               json.dump(idx, f, indent=2)
           EOF
 
@@ -269,4 +269,4 @@ jobs:
           overwrite_files: true
           files: |
             release-assets/${{ env.TAR_BASENAME }}
-            release-assets/package_infineon_${{ env.RELEASE_GROUP }}_index.json
+            release-assets/package_zephyr_${{ env.RELEASE_GROUP }}_index.json
