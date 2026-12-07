@@ -16,7 +16,7 @@ Use Arduino IDE 2.x and install the platform through Arduino's Boards Manager.
 
    .. code-block:: text
 
-      https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
+      https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_zephyr_infineon_index.json
 
 4. Open *Boards Manager* (left side menu).
 5. Search for *Infineon* and install ``Infineon Boards``.
@@ -33,7 +33,7 @@ Install the core:
 
 .. code-block:: bash
 
-   arduino-cli core install infineon:zephyr --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_infineon_infineon_index.json
+   arduino-cli core install infineon:zephyr --additional-urls https://github.com/Infineon/ArduinoCore-zephyr/releases/latest/download/package_zephyr_infineon_index.json
 
 Confirm the core installed correctly:
 
