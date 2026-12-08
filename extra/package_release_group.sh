@@ -62,15 +62,10 @@ for variant_dir in "$CORE_DIR"/variants/*/; do
 	is_group_variant "$variant_name" || rm -rf "$variant_dir"
 done
 
-for firmware_file in "$CORE_DIR"/firmwares/*; do
-	[ -e "$firmware_file" ] || continue
-	basename_file=$(basename "$firmware_file")
-	keep=false
-	while read -r variant; do
-		[ -z "$variant" ] && continue
-		[[ "$basename_file" == "zephyr-${variant}."* ]] && keep=true
-	done <<< "$GROUP_VARIANTS"
-	$keep || rm -f "$firmware_file"
+for firmware_dir in "$CORE_DIR"/firmwares/*/; do
+	[ -e "$firmware_dir" ] || continue
+	variant_name=$(basename "$firmware_dir")
+	is_group_variant "$variant_name" || rm -rf "$firmware_dir"
 done
 
 mkdir -p "$(dirname "$OUTPUT_ARCHIVE")"
