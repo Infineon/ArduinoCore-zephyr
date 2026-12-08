@@ -59,6 +59,11 @@ done < <(sed -n 's/^\([^.#[:space:]]*\)\.build\.variant=.*/\1/p' "$CORE_DIR/boar
 
 for variant_dir in "$CORE_DIR"/variants/*/; do
 	variant_name=$(basename "$variant_dir")
+	# static, shared directories added to every package by _common.inc,
+	# not per-board variant directories: never remove these
+	case "$variant_name" in
+		_ldscripts|common|include) continue ;;
+	esac
 	is_group_variant "$variant_name" || rm -rf "$variant_dir"
 done
 
