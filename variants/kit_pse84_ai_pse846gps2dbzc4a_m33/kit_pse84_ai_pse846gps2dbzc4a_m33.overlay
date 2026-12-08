@@ -31,9 +31,22 @@
 /* Target sketch address is 0x70200000, so use:                       */
 /*   flash0_base = 0x70000000                                          */
 /*   user_sketch_offset = 0x00200000                                   */
+/*                                                                    */
+/* DT_FIXED_PARTITION_ADDR() computes a partition's absolute address  */
+/* as DT_REG_ADDR(partition) + DT_REG_ADDR(flash0), where             */
+/* DT_REG_ADDR(partition) is itself translated through flash0's own   */
+/* `ranges`. The base kit_pse84_ai_memory_map.dtsi declares            */
+/* `ranges = <0x0 0x08000000 DT_SIZE_M(64)>`, which was only valid     */
+/* while flash0's own `reg` matched that same 0x08000000 base. Since  */
+/* `reg` is overridden below to 0x70000000, `ranges` must be reset to */
+/* an identity mapping here too, otherwise the stale 0x08000000 base  */
+/* gets added a second time (0x70000000 + 0x08000000 + 0x200000 =     */
+/* 0x78200000, outside any configured flash bank) instead of the      */
+/* intended 0x70200000.                                                */
 /* ------------------------------------------------------------------ */
 &flash0 {
 	reg = <0x70000000 DT_SIZE_M(64)>;
+	ranges = <0x0 0x0 DT_SIZE_M(64)>;
         partitions {
                 compatible = "fixed-partitions";
                 #address-cells = <1>;
