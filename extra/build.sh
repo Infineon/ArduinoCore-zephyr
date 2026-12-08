@@ -418,12 +418,13 @@ if [ ! -z "$board" ]; then
 	update_local_field "loader.maximum_size" $LOADER_MAX_SIZE
 
 	# For "Burn Bootloader" on boards with a bootloader image (MCUboot built
-	# by sysbuild, else the prebuilt bootloader.hex):
+	# by sysbuild, else the prebuilt bootloader.hex, or a board's own signed
+	# loader image, e.g. kit_pse84_ai's loader.signed.hex):
 	# - with a hardware programmer, write the image with the board's
 	#   swd_flash.tool;
 	# - with the burner app, upload the burner image with the
 	#   board's usual upload tool (copied as bootloader.tool.default).
-	for image in mcuboot.hex bootloader.hex; do
+	for image in mcuboot.hex bootloader.hex loader.signed.hex; do
 		if [ -f firmwares/${variant}/$image ]; then
 			update_local_field "swd_flash.image" "{runtime.platform.path}/firmwares/{build.variant}/$image"
 			update_local_field "swd_flash.pattern" "{tools.patterns.swd_flash}"
