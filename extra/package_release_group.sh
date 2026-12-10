@@ -36,6 +36,10 @@ if [ -z "$GROUP_BOARDS" ]; then
 	exit 4
 fi
 
+# variants of all boards, before filtering: only these directories may be
+# removed, shared ones (_ldscripts, common, include) must be kept
+ALL_VARIANTS=$(sed -n 's/^[^.#[:space:]]*\.build\.variant=\(.*\)$/\1/p' "$CORE_DIR/boards.txt" | sort -u)
+
 GROUP_VARIANTS=""
 while read -r board; do
 	[ -z "$board" ] && continue
@@ -44,11 +48,15 @@ while read -r board; do
 done <<< "$GROUP_BOARDS"
 
 is_group_board() {
-	grep -qx "$1" <<< "$GROUP_BOARDS"
+	grep -Fqx "$1" <<< "$GROUP_BOARDS"
 }
 
 is_group_variant() {
-	grep -qx "$1" <<< "$GROUP_VARIANTS"
+	grep -Fqx "$1" <<< "$GROUP_VARIANTS"
+}
+
+is_board_variant() {
+	grep -Fqx "$1" <<< "$ALL_VARIANTS"
 }
 
 while read -r board; do
@@ -59,18 +67,23 @@ done < <(sed -n 's/^\([^.#[:space:]]*\)\.build\.variant=.*/\1/p' "$CORE_DIR/boar
 
 for variant_dir in "$CORE_DIR"/variants/*/; do
 	variant_name=$(basename "$variant_dir")
-	# static, shared directories added to every package by _common.inc,
-	# not per-board variant directories: never remove these
-	case "$variant_name" in
-		_ldscripts|common|include) continue ;;
-	esac
+	is_board_variant "$variant_name" || continue
 	is_group_variant "$variant_name" || rm -rf "$variant_dir"
 done
 
-for firmware_dir in "$CORE_DIR"/firmwares/*/; do
-	[ -e "$firmware_dir" ] || continue
-	variant_name=$(basename "$firmware_dir")
-	is_group_variant "$variant_name" || rm -rf "$firmware_dir"
+# firmwares are stored per variant (firmwares/<variant>/), older archives
+# used flat files (firmwares/zephyr-<variant>.*)
+for firmware_entry in "$CORE_DIR"/firmwares/*; do
+	[ -e "$firmware_entry" ] || continue
+	entry_name=$(basename "$firmware_entry")
+	keep=false
+	while read -r variant; do
+		[ -z "$variant" ] && continue
+		if [[ "$entry_name" == "$variant" || "$entry_name" == "zephyr-${variant}."* ]]; then
+			keep=true
+		fi
+	done <<< "$GROUP_VARIANTS"
+	$keep || rm -rf "$firmware_entry"
 done
 
 mkdir -p "$(dirname "$OUTPUT_ARCHIVE")"
