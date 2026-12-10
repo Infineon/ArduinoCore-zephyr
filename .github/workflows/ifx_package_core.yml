@@ -491,7 +491,7 @@ jobs:
       fail-fast: false
       matrix:
         fqbn:
-          - infineon:zephyr_pse84:kit_pse84_ai
+          - infineon:zephyr:kit_pse84_ai
     steps:
 
       - name: Check out repository
@@ -539,33 +539,42 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
 
-          group=pse84
+          group=infineon
+          # resolve the build artifact backing this release group the same
+          # way release_boards.yml does, instead of hardcoding one: boards
+          # can be reassigned to a different artifact grouping over time.
+          artifact=$(extra/get_board_details.sh | jq -r --arg g "$group" '[.[] | select(.release_group == $g)][0].artifact')
+          if [[ -z "$artifact" || "$artifact" == "null" ]]; then
+            echo "::error::No board found for release group '$group'"
+            exit 1
+          fi
+
           indexes=(package-data/package_arduino_zephyr_*_ci_index.json)
-          archives=(package-data/ArduinoCore-zephyr_contrib-*.tar.bz2)
+          archives=(package-data/ArduinoCore-${artifact}-*.tar.bz2)
 
           if (( ${#indexes[@]} != 1 )); then
             echo "::error::Expected one package index; found ${#indexes[@]}"
             exit 1
           fi
           if (( ${#archives[@]} != 1 )); then
-            echo "::error::Expected one zephyr_contrib archive; found ${#archives[@]}"
+            echo "::error::Expected one ${artifact} archive; found ${#archives[@]}"
             exit 1
           fi
 
-          version=$(jq -r '
-            [.packages[].platforms[] | select(.architecture == "zephyr_contrib")][0].version
-          ' "${indexes[0]}")
+          # every platform entry shares the same core version, so any of
+          # them works here regardless of which artifact it describes
+          version=$(jq -r '.packages[0].platforms[0].version' "${indexes[0]}")
           if [[ -z "$version" || "$version" == "null" ]]; then
             echo "::error::Could not determine the core version from ${indexes[0]}"
             exit 1
           fi
 
-          tar_basename=$(basename "${archives[0]}" | sed "s/^ArduinoCore-zephyr_contrib-/ArduinoCore-zephyr_${group}-/")
+          tar_basename=$(basename "${archives[0]}" | sed "s/^ArduinoCore-${artifact}-/ArduinoCore-zephyr_${group}-/")
           ./extra/package_release_group.sh "$group" "${archives[0]}" "package-data/${tar_basename}"
 
           # Serve the archive locally so Arduino CLI does not need to
           # authenticate against the GitHub artifact API.
-          index_file="package-data/package_infineon_${group}_index.json"
+          index_file="package-data/package_zephyr_${group}_index.json"
           jq \
             --arg version "$version" \
             --arg filename "$tar_basename" \
@@ -579,7 +588,7 @@ jobs:
               | .checksum = $checksum
               | .size = $size
             )' \
-            "package/package_infineon_${group}_index.template.json" > "$index_file"
+            "package/package_zephyr_${group}_index.template.json" > "$index_file"
 
           server_log=$(mktemp "${RUNNER_TEMP}/package-index-server.XXXXXX.log")
           (
@@ -600,7 +609,8 @@ jobs:
 
           arduino-cli core update-index --additional-urls "$index_url"
 
-          core="infineon:zephyr_${group}@${version}"
+          architecture=$(jq -r '.packages[0].platforms[0].architecture' "$index_file")
+          core="infineon:${architecture}@${version}"
           echo "Installing $core"
           arduino-cli core install --additional-urls "$index_url" "$core"
 
