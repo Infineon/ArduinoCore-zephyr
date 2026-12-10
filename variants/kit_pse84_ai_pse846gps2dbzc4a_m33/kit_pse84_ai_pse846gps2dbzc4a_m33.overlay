@@ -229,6 +229,9 @@ spi0: &scb3 {
 /*   MOSI = D2  (P16_1)                                               */
 /*   MISO = D5  (P16_2)                                               */
 /*   CS   = D9  (P16_6, GPIO-driven)                                  */
+/*                                                                    */
+/* "spi_peripheral" state: same SCB10 as SPI peripheral (slave), used */
+/* by the Arduino SPI1 object. Slave select input is D4 (P16_3).      */
 /* ------------------------------------------------------------------ */
 spi1: &scb10 {
 	#address-cells = <1>;
@@ -239,7 +242,9 @@ spi1: &scb10 {
 
 	pinctrl-0 = <&p16_1_scb10_spi_m_mosi &p16_2_scb10_spi_m_miso
 		     &p16_0_scb10_spi_m_clk>;
-	pinctrl-names = "default";
+	pinctrl-1 = <&p16_1_scb10_spi_s_mosi &p16_2_scb10_spi_s_miso
+		     &p16_0_scb10_spi_s_clk &p16_3_scb10_spi_s_select0>;
+	pinctrl-names = "default", "spi_peripheral";
 	cs-gpios = <&gpio_prt16 6 GPIO_ACTIVE_LOW>;
 };
 
@@ -275,6 +280,26 @@ spi1: &scb10 {
 &p16_0_scb10_spi_m_clk {
 	drive-strength = "full";
 	drive-push-pull;
+};
+
+&p16_0_scb10_spi_s_clk {
+	input-enable;
+	bias-high-impedance;
+};
+
+&p16_1_scb10_spi_s_mosi {
+	input-enable;
+	bias-high-impedance;
+};
+
+&p16_2_scb10_spi_s_miso {
+	drive-strength = "full";
+	drive-push-pull;
+};
+
+&p16_3_scb10_spi_s_select0 {
+	input-enable;
+	bias-high-impedance;
 };
 
 /* ------------------------------------------------------------------ */
@@ -351,6 +376,8 @@ spi1: &scb10 {
 
 		serials = <&uart2 &uart1>;
 		i2cs = <&scb11 &i2c1>;
-		spis = <&spi1>;
+		/* SPI = SCB10 controller, SPI1 = SCB10 peripheral (same pins) */
+		spis = <&spi1 &spi1>;
+		spi-peripherals = <0 1>;
 	};
 };
