@@ -9,7 +9,6 @@ on:
       - synchronize
     branches:
       - 'ifx-main'
-      - 'control-main'
 
 jobs:
   check-commit-messages:
