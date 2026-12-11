@@ -25,7 +25,7 @@ Infineon support is currently being implemented for two microcontrollers familie
   branch.
 
 * [**PSOC™ Control**](https://www.infineon.com/products/microcontroller/32-bit-psoc-arm-cortex/32-bit-psoc-control-arm-cortex-m33-mcu): Development is hosted in the
-  [`control-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/control-main)
+  [`ifx-main`](https://github.com/Infineon/ArduinoCore-zephyr/tree/ifx-main)
   branch.
 
 --------------------------------------
