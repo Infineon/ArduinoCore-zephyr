@@ -16,11 +16,9 @@ on:
   push:
     branches:
       - ifx-main
-      - control-main
   pull_request:
     branches:
       - ifx-main
-      - control-main
 
 permissions:
   contents: read

@@ -40,7 +40,7 @@ jobs:
     permissions:
       contents: read
     env:
-      RELEASE_BRANCHES: ifx-main control-main
+      RELEASE_BRANCHES: ifx-main
     steps:
 
       - uses: actions/checkout@v6

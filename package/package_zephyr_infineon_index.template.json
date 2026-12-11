@@ -21,6 +21,9 @@
           "boards": [
             {
               "name": "Infineon KIT-PSE84-AI (PSOC Edge E84)"
+            },
+            {
+              "name": "Infineon KIT-PSC3M5-EVK (PSOC Control)"
             }
           ],
           "toolsDependencies": [
