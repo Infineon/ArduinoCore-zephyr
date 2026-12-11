@@ -11,23 +11,14 @@
 # (the repos must have been downloaded by ci_fetch_tests.sh first).
 # skip_for_this_board removes all tests under the given path prefix.
 
-# no secure element chip / BLE radio on this board
-# (already covered by extra/artifacts/zephyr_contrib.test_setup.sh's blanket
-# "skip_for_this_board libraries/", kept here as explicit documentation)
-
-# no Serial1 object (this board only exposes one UART)
+# Keep SerialPassthrough out of this variant's CI test list.
 skip_for_this_board examples/arduino-examples/examples/04.Communication/SerialPassthrough
 
-# no analog-capable pins on this board's minimal 4-pin (D0-D3) variant
-skip_for_this_board examples/arduino-examples/examples/01.Basics/AnalogReadSerial
-
-# Additional standard examples that need only digital I/O, tone(), and
-# basic Serial - none of which depend on PWM or ADC, which this board
-# lacks (analogWrite()/analogRead() are not even linked in when
-# CONFIG_PWM / CONFIG_ADC are unset, per cores/arduino/wiring_analog.cpp).
-# MultiSerial is intentionally not included here: this board's "serials"
-# DT property lists only uart3, so there is no Serial1 to test.
+# Additional standard examples supported by this board's digital I/O, ADC,
+# PWM, and serial configuration. The overlay exposes two UARTs via "serials".
+# MultiSerial is not part of this variant's selected CI examples.
 get_branch_tip examples arduino/arduino-examples main \
+	examples/01.Basics/AnalogReadSerial \
 	examples/01.Basics/BareMinimum \
 	examples/01.Basics/DigitalReadSerial \
 	examples/02.Digital/BlinkWithoutDelay \
@@ -45,11 +36,9 @@ get_branch_tip examples arduino/arduino-examples main \
 	examples/05.Control/switchCase2
 
 # This board has a real CAN controller (CONFIG_CAN=y, "cans = <&can1>;" in
-# the overlay), but the zephyr_contrib artifact's test_setup.sh blanket-skips
-# all built-in library examples before this per-variant script runs. Since
-# all three test_setup.sh files are dot-sourced into the same ci_apply_tests.sh
-# shell, they share $ALL_TESTS, so re-adding these specific paths here is
-# scoped to this board only and does not affect any other zephyr_contrib board.
+# the overlay), but the Infineon artifact setup skips library tests before this
+# per-variant script runs. The setup scripts share $ALL_TESTS, so adding these
+# paths here restores the CAN examples for this variant only.
 #
 # This file is also sourced by extra/ci_fetch_tests.sh (to pre-download
 # external repos), which does NOT define search_for_sketches_in or
