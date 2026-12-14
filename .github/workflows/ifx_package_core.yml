@@ -641,12 +641,25 @@ jobs:
           ' "$dev_list" "${{ matrix.fqbn }}")
           export ARDUINO_OPENOCD_ADAPTER_SERIAL
           echo "Using probe serial ${ARDUINO_OPENOCD_ADAPTER_SERIAL}"
-          # OpenOCD reports success even when the image lands outside every
-          # flash bank, so fail explicitly if nothing was written
-          burn_log=$(mktemp "${RUNNER_TEMP}/burn-bootloader.XXXXXX.log")
-          arduino-cli burn-bootloader --fqbn ${{ matrix.fqbn }} --port /dev/ttyACM9 2>&1 | tee "$burn_log"
-          if grep -Eq "wrote 0 bytes|no flash bank found" "$burn_log"; then
-            echo "::error::burn-bootloader did not write the loader image (wrote 0 bytes or no matching flash bank)"
+          # The PSE84's dual-core (CM33+CM55) reset handshake has a known
+          # intermittent OpenOCD race (CPU_WAIT fails to clear / SWD stall);
+          # retry a few times before giving up. See
+          # variants/kit_pse84_ai_pse846gps2dbzc4a_m33/openocd.cfg.
+          # OpenOCD also reports success even when the image lands outside
+          # every flash bank, so treat "wrote 0 bytes" the same as a failure.
+          burn_ok=0
+          for attempt in $(seq 1 5); do
+            burn_log=$(mktemp "${RUNNER_TEMP}/burn-bootloader.XXXXXX.log")
+            if arduino-cli burn-bootloader --fqbn ${{ matrix.fqbn }} --port /dev/ttyACM9 2>&1 | tee "$burn_log" \
+                && ! grep -Eq "wrote 0 bytes|no flash bank found" "$burn_log"; then
+              burn_ok=1
+              break
+            fi
+            echo "::warning::burn-bootloader attempt ${attempt}/5 failed, retrying..."
+            sleep 5
+          done
+          if [[ "$burn_ok" -ne 1 ]]; then
+            echo "::error::burn-bootloader failed after 5 attempts"
             exit 1
           fi
           ottu run \
