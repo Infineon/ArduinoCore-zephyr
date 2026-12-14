@@ -609,6 +609,12 @@ jobs:
 
           architecture=$(jq -r '.packages[0].platforms[0].architecture' "$index_file")
           core="infineon:${architecture}@${version}"
+          # Force a clean install instead of relying on arduino-cli's in-place
+          # "replace" path: this runner persists state across jobs, and a
+          # replace has at least once left a stale recipe resolution behind
+          # (bootloader.pattern resolving to the "no-bootloader-available"
+          # placeholder instead of the board's real swd_flash recipe).
+          arduino-cli core uninstall "infineon:${architecture}" 2>/dev/null || true
           echo "Installing $core"
           arduino-cli core install --additional-urls "$index_url" "$core"
 
