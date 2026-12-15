@@ -20,9 +20,14 @@ Use Arduino IDE 2.x and install the platform through Arduino's Boards Manager.
 
 4. Open *Boards Manager* (left side menu).
 5. Search for *Infineon* and install ``Infineon Boards``.
-6. Select the board and the correct serial port:
-   *Tools > Board > Infineon Boards > Infineon KIT-PSE84-AI (PSOC Edge E84)*
-   and *Tools > Port*.
+6. Select the board and the correct serial port via *Tools > Board >
+   Infineon Boards* and *Tools > Port*:
+
+   - PSOC™ Edge: *Infineon KIT-PSE84-AI (PSOC Edge E84)*
+   - PSOC™ Control: *Infineon KIT-PSC3M5-EVK (PSOC Control)*. Loader and
+     sketch are flashed through the onboard KitProg3 (CMSIS-DAP) programmer;
+     the port is only used for the Serial Monitor.
+
 7. Flash the loader: *Tools > Burn Bootloader*.
 8. Open or write a sketch and click *Upload*.
 
@@ -41,18 +46,22 @@ Confirm the core installed correctly:
 
    arduino-cli core list
 
-The FQBN for the Infineon KIT-PSE84-AI (PSOC™ Edge E84) is
-``infineon:zephyr:kit_pse84_ai``.
+The FQBNs of the supported boards are:
+
+- Infineon KIT-PSE84-AI (PSOC™ Edge E84): ``infineon:zephyr:kit_pse84_ai``
+- Infineon KIT-PSC3M5-EVK (PSOC™ Control C3): ``infineon:zephyr:kit_psc3m5_evk``
+
+In the commands below, replace ``<fqbn>`` with the FQBN of your board.
 
 Flash the loader:
 
 .. code-block:: bash
 
-   arduino-cli burn-bootloader -b infineon:zephyr:kit_pse84_ai
+   arduino-cli burn-bootloader -b <fqbn>
 
 Compile and upload a sketch:
 
 .. code-block:: bash
 
-   arduino-cli compile -b infineon:zephyr:kit_pse84_ai MySketch
-   arduino-cli upload -b infineon:zephyr:kit_pse84_ai -p <port> MySketch
+   arduino-cli compile -b <fqbn> MySketch
+   arduino-cli upload -b <fqbn> -p <port> MySketch
