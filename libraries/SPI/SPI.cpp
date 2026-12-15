@@ -8,6 +8,8 @@
 #include <zephyr/kernel.h>
 
 arduino::ZephyrSPI::ZephyrSPI(const struct device *spi) : spi_dev(spi) {
+	/* Valid defaults for transfers issued without beginTransaction() */
+	beginTransaction(SPISettings());
 }
 
 uint8_t arduino::ZephyrSPI::transfer(uint8_t data) {
