@@ -47,3 +47,98 @@ For the exact macro definitions, refer to
 
 .. TODO: document I2C/Wire (SDA, SCL, SDA1, SCL1) and SPI (MOSI, MISO, etc.)
    macros once verified working on this board.
+
+KIT-PSC3M5-EVK
+===============
+
+The `Infineon KIT-PSC3M5-EVK <https://www.infineon.com/evaluation-board/kit-psc3m5-evk>`_
+(PSOC™ Control C3) is the first supported board for the PSOC™ Control family.
+
+- FQBN: ``infineon:zephyr:kit_psc3m5_evk``
+- Silicon: PSC3M5FDS2AFQ1
+
+Pinout
+-------
+
+.. image:: img/KIT_PSC3M5_EVK_Pinout.svg
+   :width: 600
+
+The board provides Arduino Uno R3-compatible headers. The Arduino pin
+mapping is:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Arduino pin
+     - MCU pin
+     - Function
+   * - D0 / D1
+     - P3.2 / P3.3
+     - ``Serial1`` RX / TX
+   * - D2
+     - P6.1
+     -
+   * - D3
+     - P4.0
+     - PWM
+   * - D4
+     - P6.0
+     -
+   * - D5 / D6
+     - P4.1 / P4.2
+     -
+   * - D7
+     - P3.0
+     -
+   * - D8
+     - P7.6
+     -
+   * - D9
+     - P4.3
+     - PWM
+   * - D10 / D11 / D12 / D13
+     - P7.3 / P7.1 / P7.2 / P7.0
+     - SPI SS / MOSI / MISO / SCK
+   * - D14 / D15
+     - P9.2 / P9.0
+     - I2C (``Wire``) SDA / SCL
+   * - D16 / D17
+     - P8.5 / P8.4
+     - Onboard LEDs (``LED_0`` / ``LED_1``)
+   * - D18 / D19
+     - P5.0 / P2.0
+     - Onboard buttons (``SW_1`` / ``SW_2``)
+   * - D20 / D21
+     - P6.2 / P6.3
+     - ``Serial`` RX / TX (debug UART via KitProg3 USB)
+   * - A0 - A5
+     - Dedicated ADC inputs
+     - Analog input only (ADC0 channels 0-5)
+
+Board-specific notes:
+
+- Hardware PWM is available on D3 and D9 only (500 Hz). D5 and D6 share
+  these timers and are not available as PWM outputs.
+- A0-A5 are dedicated analog inputs and cannot be used as digital pins.
+- No DAC outputs are available.
+
+Macros
+------
+
+For the exact macro definitions, refer to
+``variants/kit_psc3m5_evk_psc3m5fds2afq1/variant.h``. General rules:
+
+- Digital pins have a macro in the format ``Dx``, where ``x`` is the index of
+  the Arduino pin in the range [0, 21], e.g. ``D0``, ``D13``, ``D21``, etc.
+- Analog pins have a macro in the format ``Ax``, where ``x`` is the index of
+  the Arduino pin in the range [0, 5], e.g. ``A0``, ``A5``.
+- Onboard LED and button macros are:
+
+  - ``LED_BUILTIN``: the primary onboard LED (``LED_0``, D16).
+    ``LED_BUILTIN_1`` is the second onboard LED (``LED_1``, D17).
+    Both LEDs are active low.
+  - ``BUTTON_1`` / ``BUTTON_2``: the onboard user buttons (``SW_1`` / ``SW_2``).
+
+- SPI macros: ``SS``, ``MOSI``, ``MISO``, ``SCK`` (D10-D13).
+- Serial: ``Serial`` is the debug UART connected to the onboard KitProg3 USB
+  port; ``Serial1`` uses D0 (RX) and D1 (TX).
