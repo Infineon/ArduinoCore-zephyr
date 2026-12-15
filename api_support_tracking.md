@@ -119,7 +119,7 @@
 | `Serial.write()` | Serial / UART | ✅ |
 | `Serial.serialEvent()` | Serial / UART | ⚠️ |
 | **SPI** |  |  |
-| `SPI` | SPI | ❌ |
+| `SPI` | SPI | ✅ |
 | I2C (Wire) |  |  |
 | `Wire` / `Wire1` | I2C | ✅ |
 | `Wire.begin()` | I2C | ⚠️ |
@@ -189,8 +189,8 @@
 | `test_uart_connected2_tx` | UART | ✅ |
 | `test_uart_connected2_rx` | UART | ✅ |
 | **SPI** |  |  |
-| `test_spi_connected1_loopback` | SPI | ⚠️ |
-| `test_spi_connected2_masterpingpong` | SPI | 🟢 |
+| `test_spi_connected1_loopback` | SPI | ✅ |
+| `test_spi_connected2_masterpingpong` | SPI | ✅ |
 | `test_spi_connected2_slavepingpong` | SPI | 🟢 |
 | **I2C (Wire)** |  |  |
 | `test_wire_connected1_pingpong` | I2C/Wire | ✅ |
