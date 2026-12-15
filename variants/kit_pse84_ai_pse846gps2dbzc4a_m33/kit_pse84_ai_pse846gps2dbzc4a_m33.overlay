@@ -14,6 +14,7 @@
  *   UART  : SCB2  - P6_7(TX) / P6_5(RX)  (console, enabled in board DTS)
  *   I2C   : SCB0  - P8_0(SCL) / P8_1(SDA) (1.8V I2C bus)
  *   SPI   : SCB10 - P16_0(CLK) / P16_1(MOSI) / P16_2(MISO) / P16_6(CS)
+ *   SPI1  : SCB1  - P9_3(CLK) / P9_2(MOSI) / P9_1(MISO) / P9_0(SS) (slave)
  *   LEDs  : P10_7(LED0) P10_5(LED1) P20_6(RED) P20_4(GREEN) P20_5(BLUE)
  *   Button: P7_0 (SW1, active-low, internal pull-up)
  */
@@ -31,9 +32,17 @@
 /* Target sketch address is 0x70200000, so use:                       */
 /*   flash0_base = 0x70000000                                          */
 /*   user_sketch_offset = 0x00200000                                   */
+/*                                                                    */
+/* DT_FIXED_PARTITION_ADDR() translates the partition reg through     */
+/* flash0's `ranges`. The base memory map declares                    */
+/* `ranges = <0x0 0x08000000 DT_SIZE_M(64)>`, which is only valid     */
+/* while flash0's `reg` is at 0x08000000. Since `reg` is overridden   */
+/* to 0x70000000, reset `ranges` to identity, otherwise the sketch    */
+/* address becomes 0x78200000 and the loader bus-faults at boot.      */
 /* ------------------------------------------------------------------ */
 &flash0 {
 	reg = <0x70000000 DT_SIZE_M(64)>;
+	ranges = <0x0 0x0 DT_SIZE_M(64)>;
         partitions {
                 compatible = "fixed-partitions";
                 #address-cells = <1>;
@@ -179,30 +188,51 @@ i2c1: &scb5 {
 };
 
 /* ------------------------------------------------------------------ */
-/* UART1 bus - SCB1 on P9_2(TX) / P9_3(RX)                          */
-/* Exposed as Arduino Serial1 via zephyr,user.serials                */
+/* SPI bus (peripheral/slave) - SCB1 on P9_0..P9_3 (D16..D19)         */
+/*   CLK = D16 (P9_3), MOSI = D17 (P9_2), MISO = D18 (P9_1),          */
+/*   SS  = D19 (P9_0)                                                 */
+/* Exposed as Arduino SPI1. SCB1 was Serial1 (UART on P9_2/P9_3).     */
 /* ------------------------------------------------------------------ */
-uart1: &scb1 {
-	compatible = "infineon,uart";
+spi_slave: &scb1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	compatible = "infineon,spi";
 	status = "okay";
-	current-speed = <115200>;
 
 	clocks = <&peri0_group8_16bit_0>;
 
-	pinctrl-0 = <&p9_2_scb1_uart_tx &p9_3_scb1_uart_rx>;
+	pinctrl-0 = <&p9_3_scb1_spi_s_clk &p9_2_scb1_spi_s_mosi
+		     &p9_1_scb1_spi_s_miso &p9_0_scb1_spi_s_select0>;
 	pinctrl-names = "default";
+	/* Median filter: without it ringing on SCLK corrupts frames */
+	enable-input-filter;
 };
 
 &peri0_group8_16bit_0 {
 	status = "okay";
 };
 
-&p9_2_scb1_uart_tx {
+/* Pulls keep SCLK idle-low (SPI mode 0) and SS deasserted while the master's
+ * SCB is disabled or re-initialized; a floating SCLK adds a spurious edge
+ * that shifts the next frame by one bit.
+ */
+&p9_3_scb1_spi_s_clk {
+	input-enable;
+	bias-pull-down;
+};
+
+&p9_2_scb1_spi_s_mosi {
+	input-enable;
+};
+
+&p9_1_scb1_spi_s_miso {
+	drive-strength = "full";
 	drive-push-pull;
 };
 
-&p9_3_scb1_uart_rx {
+&p9_0_scb1_spi_s_select0 {
 	input-enable;
+	bias-pull-up;
 };
 
 /* ------------------------------------------------------------------ */
@@ -349,8 +379,8 @@ spi1: &scb10 {
 				    <&gpio_prt10 5 GPIO_ACTIVE_HIGH>,  /* LED_1            */
 				    <&gpio_prt20 6 GPIO_ACTIVE_HIGH>;  /* LED_RGB_RED      */
 
-		serials = <&uart2 &uart1>;
+		serials = <&uart2>;
 		i2cs = <&scb11 &i2c1>;
-		spis = <&spi1>;
+		spis = <&spi1 &spi_slave>;
 	};
 };
