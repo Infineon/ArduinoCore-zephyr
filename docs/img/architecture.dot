@@ -10,7 +10,7 @@ digraph architecture {
           </TR>
           <TR>
             <TD BGCOLOR="white">PSOC™ Edge boards<BR/><FONT POINT-SIZE="10">Arduino board variant<BR/>(pin mapping, overlay, config)</FONT></TD>
-            <TD BGCOLOR="white">PSOC™ Control boards<BR/><FONT POINT-SIZE="10">Coming soon</FONT></TD>
+            <TD BGCOLOR="white">PSOC™ Control boards<BR/><FONT POINT-SIZE="10">Arduino board variant<BR/>(pin mapping, overlay, config)</FONT></TD>
           </TR>
           <TR>
             <TD COLSPAN="2" BGCOLOR="#0A8276" HREF="https://github.com/zephyrproject-rtos/zephyr" TARGET="_top"><FONT COLOR="white"><B>Zephyr RTOS</B><BR/><FONT POINT-SIZE="10">kernel &#183; drivers &#183; devicetree &#183; build system</FONT></FONT></TD>
