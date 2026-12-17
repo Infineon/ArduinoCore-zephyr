@@ -15,7 +15,6 @@ permissions:
 jobs:
   review:
     if: >-
-      vars.REVIEW_DATA_APPROVED == 'true' &&
       github.repository == 'Infineon/ArduinoCore-zephyr' &&
       github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
       github.event.pull_request.state == 'open' &&
@@ -32,7 +31,7 @@ jobs:
       deployment: false
     steps:
       # Review the diff via the API. Never check out or run the PR head.
-      - uses: ederjc/gh-action-review@efb94b9f3902895afa484a1fbbc228d286f124ed
+      - uses: ederjc/gh-action-review@148079540f666bb31b4140d189d70c38a295ab96
         env:
           REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
         with:
@@ -41,4 +40,3 @@ jobs:
           github_token: ${{ github.token }}
           reviewer_login: ifx-makers-bot
           required_checks: ${{ vars.REVIEW_REQUIRED_CHECKS || '[]' }}
-          data_approved: ${{ vars.REVIEW_DATA_APPROVED }}
