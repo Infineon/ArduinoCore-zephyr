@@ -31,7 +31,7 @@ jobs:
       deployment: false
     steps:
       # Review the diff via the API. Never check out or run the PR head.
-      - uses: ederjc/gh-action-review@148079540f666bb31b4140d189d70c38a295ab96
+      - uses: ederjc/gh-action-review@c12e9c88915f7f7c2ea57c4af92c51cc6e18b52f
         env:
           REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
         with:
