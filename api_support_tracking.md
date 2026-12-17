@@ -122,17 +122,17 @@
 | `SPI` | SPI | ✅ |
 | I2C (Wire) |  |  |
 | `Wire` / `Wire1` | I2C | ✅ |
-| `Wire.begin()` | I2C | ⚠️ |
-| `Wire.end()` | I2C | ⚠️ |
-| `Wire.requestFrom()` | I2C | ⚠️ |
-| `Wire.beginTransmission()` | I2C | ⚠️ |
-| `Wire.endTransmission()` | I2C | ⚠️ |
-| `Wire.write()` | I2C | ⚠️ |
-| `Wire.available()` | I2C | ⚠️ |
-| `Wire.read()` | I2C | ⚠️ |
+| `Wire.begin()` | I2C | ✅ |
+| `Wire.end()` | I2C | ✅ |
+| `Wire.requestFrom()` | I2C | ✅ |
+| `Wire.beginTransmission()` | I2C | ✅ |
+| `Wire.endTransmission()` | I2C | ✅ |
+| `Wire.write()` | I2C | ✅ |
+| `Wire.available()` | I2C | ✅ |
+| `Wire.read()` | I2C | ✅ |
 | `Wire.setClock()` | I2C | ⚠️ |
-| `Wire.onReceive()` | I2C | ⚠️ |
-| `Wire.onRequest()` | I2C | ⚠️ |
+| `Wire.onReceive()` | I2C | ✅ |
+| `Wire.onRequest()` | I2C | ✅ |
 | `Wire.setWireTimeout()` | I2C | ⚠️ |
 | `Wire.clearWireTimeoutFlag()` | I2C | ⚠️ |
 | `Wire.getWireTimeoutFlag()` | I2C | ⚠️ |
@@ -194,8 +194,8 @@
 | `test_spi_connected2_slavepingpong` | SPI | 🟢 |
 | **I2C (Wire)** |  |  |
 | `test_wire_connected1_pingpong` | I2C/Wire | ✅ |
-| `test_wire_connected2_masterpingpong` | I2C/Wire | 🟢 |
-| `test_wire_connected2_slavepingpong` | I2C/Wire | 🟢 |
+| `test_wire_connected2_masterpingpong` | I2C/Wire | ✅ |
+| `test_wire_connected2_slavepingpong` | I2C/Wire | ✅ |
 | **CAN** |  |  |
 | `test_can_single` | CAN | ❌ COMPILE FAIL |
 | `test_can_connected2_node1` | CAN | ❌ COMPILE FAIL |

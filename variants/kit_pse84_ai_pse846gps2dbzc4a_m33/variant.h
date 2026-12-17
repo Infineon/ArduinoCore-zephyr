@@ -7,10 +7,10 @@
  *
  * Pin numbers correspond to digital-pin-gpios indices in the overlay:
  *
- *   D0  = P17_5             D12 = P17_2             D24 = P15_4 - A4
- *   D1  = P17_7             D13 = P17_3             D25 = P15_5 - A5
- *   D2  = P16_1             D14 = P17_0 - I2C1_SCL  D26 = P15_6 - A6
- *   D3  = P16_0             D15 = P17_1 - I2C1_SDA  D27 = P15_7 - A7
+ *   D0  = P17_5             D12 = P17_2 - SCL        D24 = P15_4 - A4
+ *   D1  = P17_7             D13 = P17_3 - SDA        D25 = P15_5 - A5
+ *   D2  = P16_1             D14 = P17_0 - SCL1       D26 = P15_6 - A6
+ *   D3  = P16_0             D15 = P17_1 - SDA1       D27 = P15_7 - A7
  *   D4  = P16_3             D16 = P9_3  - SINT3      D28 = P13_0 - A8
  *   D5  = P16_2             D17 = P9_2  - SINT2      D29 = P13_1 - A9
  *   D6  = P16_5             D18 = P9_1  - SINT1      D30 = P13_2 - A10
@@ -22,8 +22,8 @@
  *
  *   D36 = P10_7 - LED_0     D40 = P20_5 - LED_BLU   D44 = P21_6 - SCB3_CLK
  *   D37 = P10_5 - LED_1     D41 = P7_0  - SW1/BTN   D45 = P21_5 - SCB3_MOSI
- *   D38 = P20_6 - LED_RED   D42 = P8_0  - I2C_SCL   D46 = P21_4 - SCB3_MISO
- *   D39 = P20_4 - LED_GRN   D43 = P8_1  - I2C_SDA   D47 = P21_7 - SCB3_CS
+ *   D38 = P20_6 - LED_RED   D42 = P8_0  - SENS_SCL  D46 = P21_4 - SCB3_MISO
+ *   D39 = P20_4 - LED_GRN   D43 = P8_1  - SENS_SDA  D47 = P21_7 - SCB3_CS
  */
 
 #pragma once
