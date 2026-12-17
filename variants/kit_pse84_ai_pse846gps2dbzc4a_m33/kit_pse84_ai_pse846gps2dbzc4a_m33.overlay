@@ -12,7 +12,9 @@
  *
  * Peripherals:
  *   UART  : SCB2  - P6_7(TX) / P6_5(RX)  (console, enabled in board DTS)
- *   I2C   : SCB0  - P8_0(SCL) / P8_1(SDA) (1.8V I2C bus)
+ *   I2C   : SCB11 - P17_2(SCL) / P17_3(SDA)  (Wire)
+ *           SCB5  - P17_0(SCL) / P17_1(SDA)  (Wire1)
+ *           SCB0  - P8_0(SCL) / P8_1(SDA)    (on-board sensors, 1.8V)
  *   SPI   : SCB10 - P16_0(CLK) / P16_1(MOSI) / P16_2(MISO) / P16_6(CS)
  *   LEDs  : P10_7(LED0) P10_5(LED1) P20_6(RED) P20_4(GREEN) P20_5(BLUE)
  *   Button: P7_0 (SW1, active-low, internal pull-up)
@@ -316,10 +318,10 @@ spi1: &scb10 {
 				    <&gpio_prt16 6 0>,  /* D9  - P16_6       */
 				    <&gpio_prt11 1 0>,  /* D10 - P11_1 (input only) */
 				    <&gpio_prt17 4 0>,  /* D11 - P17_4       */
-				    <&gpio_prt17 2 0>,  /* D12 - P17_2       */
-				    <&gpio_prt17 3 0>,  /* D13 - P17_3       */
-				    <&gpio_prt17 0 0>,  /* D14 - P17_0       */
-				    <&gpio_prt17 1 0>,  /* D15 - P17_1       */
+				    <&gpio_prt17 2 0>,  /* D12 - P17_2 SCL   */
+				    <&gpio_prt17 3 0>,  /* D13 - P17_3 SDA   */
+				    <&gpio_prt17 0 0>,  /* D14 - P17_0 SCL1  */
+				    <&gpio_prt17 1 0>,  /* D15 - P17_1 SDA1  */
 
 				    <&gpio_prt9  3 0>,  /* D16 - P9_3 / SERIAL_INT3 */
 				    <&gpio_prt9  2 0>,  /* D17 - P9_2 / SERIAL_INT2 */
@@ -350,8 +352,8 @@ spi1: &scb10 {
 				    <&gpio_prt20 4 0>,  /* D39 - LED_RGB_GRN */
 				    <&gpio_prt20 5 0>,  /* D40 - LED_RGB_BLU */
 				    <&gpio_prt7  0 0>,  /* D41 - SW1 / BTN   */
-				    <&gpio_prt8  0 0>,  /* D42 - I2C_SCL     */
-				    <&gpio_prt8  1 0>,  /* D43 - I2C_SDA     */
+				    <&gpio_prt8  0 0>,  /* D42 - SENS_SCL    */
+				    <&gpio_prt8  1 0>,  /* D43 - SENS_SDA    */
 				    <&gpio_prt21 6 0>,  /* D44 - SCB3_CLK    */
 				    <&gpio_prt21 5 0>,  /* D45 - SCB3_MOSI   */
 				    <&gpio_prt21 4 0>,  /* D46 - SCB3_MISO   */
