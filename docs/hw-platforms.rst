@@ -20,6 +20,65 @@ Pinout Diagram
    Once a complete, labeled pinout diagram exists for both sides, consider
    trimming or removing the Macros section below in favor of the diagram.
 
+The Arduino core maps the pins as follows. Arduino and MCU pins are listed
+in corresponding order within each row.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Arduino pin
+     - MCU pin
+     - Function
+   * - D0 / D1 / D4 / D6 / D7 / D8 / D11 / D18 / D19
+     - P17_5 / P17_7 / P16_3 / P16_5 / P16_4 / P16_7 / P17_4 / P9_1 / P9_0
+     - Generic INPUT/OUTPUT
+   * - D2 / D3 / D5 / D9
+     - P16_1 / P16_0 / P16_2 / P16_6
+     - SPI MOSI / SCK / MISO / SS
+   * - D10
+     - P11_1
+     - Digital input only
+   * - D12 / D13
+     - P17_2 / P17_3
+     - I2C (``Wire``) SCL / SDA
+   * - D14 / D15
+     - P17_0 / P17_1
+     - I2C (``Wire1``) SCL / SDA
+   * - D16 / D17
+     - P9_3 / P9_2
+     - ``Serial1`` RX / TX (``SERIAL_INT3`` / ``SERIAL_INT2``)
+   * - D20-D27 (``A0``-``A7``)
+     - P15_0-P15_7
+     - Analog inputs (currently digital input/output only)
+   * - D28-D35 (``A8``-``A15``)
+     - P13_0-P13_7
+     - Analog inputs (currently digital input/output only)
+   * - D36 / D37
+     - P10_7 / P10_5
+     - Onboard LEDs (``LED_0`` / ``LED_1``)
+   * - D38 / D39 / D40
+     - P20_6 / P20_4 / P20_5
+     - Onboard RGB LED (red / green / blue)
+   * - D41
+     - P7_0
+     - Onboard button (``SW1``, active low)
+   * - D42 / D43
+     - P8_0 / P8_1
+     - Onboard 1.8 V I2C SCL / SDA (not ``Wire`` or ``Wire1``)
+   * - D44 / D45 / D46 / D47
+     - P21_6 / P21_5 / P21_4 / P21_7
+     - Onboard SCB3 SPI SCK / MOSI / MISO / SS (bus disabled)
+
+Board-specific notes:
+
+- ``A0``-``A15`` are the board's analog input pins, but ``analogRead()`` is
+  not yet supported on this board. Until then, these pins can only be used
+  as digital input/output (D20-D35).
+- ``analogWrite()`` (hardware PWM) and DAC outputs are not yet supported on
+  this board.
+- The console ``Serial`` uses P6_5 (RX) and P6_7 (TX), which have no ``Dx``
+  aliases.
+
 Macros
 ------
 
@@ -75,26 +134,11 @@ mapping is:
    * - D0 / D1
      - P3.2 / P3.3
      - ``Serial1`` RX / TX
-   * - D2
-     - P6.1
-     -
-   * - D3
-     - P4.0
-     - PWM
-   * - D4
-     - P6.0
-     -
-   * - D5 / D6
-     - P4.1 / P4.2
-     -
-   * - D7
-     - P3.0
-     -
-   * - D8
-     - P7.6
-     -
-   * - D9
-     - P4.3
+   * - D2 / D4 / D5 / D6 / D7 / D8
+     - P6.1 / P6.0 / P4.1 / P4.2 / P3.0 / P7.6
+     - Generic INPUT/OUTPUT
+   * - D3 / D9
+     - P4.0 / P4.3
      - PWM
    * - D10 / D11 / D12 / D13
      - P7.3 / P7.1 / P7.2 / P7.0

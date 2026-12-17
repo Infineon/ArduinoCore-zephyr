@@ -46,22 +46,40 @@ Confirm the core installed correctly:
 
    arduino-cli core list
 
-The FQBNs of the supported boards are:
-
-- Infineon KIT-PSE84-AI (PSOC™ Edge E84): ``infineon:zephyr:kit_pse84_ai``
-- Infineon KIT-PSC3M5-EVK (PSOC™ Control C3): ``infineon:zephyr:kit_psc3m5_evk``
-
-In the commands below, replace ``<fqbn>`` with the FQBN of your board.
+Select your board in the tabs below.
 
 Flash the loader:
 
-.. code-block:: bash
+.. tabs::
 
-   arduino-cli burn-bootloader -b <fqbn>
+   .. group-tab:: PSOC™ Edge E84 (KIT-PSE84-AI)
+
+      .. code-block:: bash
+
+         arduino-cli burn-bootloader -b infineon:zephyr:kit_pse84_ai
+
+   .. group-tab:: PSOC™ Control C3 (KIT-PSC3M5-EVK)
+
+      .. code-block:: bash
+
+         arduino-cli burn-bootloader -b infineon:zephyr:kit_psc3m5_evk
 
 Compile and upload a sketch:
 
-.. code-block:: bash
+Replace ``<port>`` with the serial port your connected board is using (for example, ``/dev/ttyACM0`` on Linux).
 
-   arduino-cli compile -b <fqbn> MySketch
-   arduino-cli upload -b <fqbn> -p <port> MySketch
+.. tabs::
+
+   .. group-tab:: PSOC™ Edge E84 (KIT-PSE84-AI)
+
+      .. code-block:: bash
+
+         arduino-cli compile -b infineon:zephyr:kit_pse84_ai MySketch
+         arduino-cli upload -b infineon:zephyr:kit_pse84_ai -p <port> MySketch
+
+   .. group-tab:: PSOC™ Control C3 (KIT-PSC3M5-EVK)
+
+      .. code-block:: bash
+
+         arduino-cli compile -b infineon:zephyr:kit_psc3m5_evk MySketch
+         arduino-cli upload -b infineon:zephyr:kit_psc3m5_evk -p <port> MySketch
