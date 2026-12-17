@@ -1,0 +1,44 @@
+name: Infineon Copilot PR review
+
+on:
+  pull_request_target:
+    branches: [ifx-main]
+    types: [opened, ready_for_review, review_requested]
+
+permissions:
+  checks: read
+  contents: read
+  issues: read
+  pull-requests: read
+  statuses: read
+
+jobs:
+  review:
+    if: >-
+      vars.REVIEW_DATA_APPROVED == 'true' &&
+      github.repository == 'Infineon/ArduinoCore-zephyr' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.event.pull_request.state == 'open' &&
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.id == github.event.pull_request.base.repo.id &&
+      (github.event.action != 'review_requested' || github.event.requested_reviewer.login == 'ifx-makers-bot')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency:
+      group: copilot-pr-review-${{ github.event.number }}
+      cancel-in-progress: false
+    environment:
+      name: copilot-review
+      deployment: false
+    steps:
+      # Review the diff via the API. Never check out or run the PR head.
+      - uses: ederjc/gh-action-review@efb94b9f3902895afa484a1fbbc228d286f124ed
+        env:
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+        with:
+          copilot_token: ${{ secrets.DES_EPE_CP_TOKEN }}
+          review_token: ${{ secrets.DES_EPE_BOT_TOKEN }}
+          github_token: ${{ github.token }}
+          reviewer_login: ifx-makers-bot
+          required_checks: ${{ vars.REVIEW_REQUIRED_CHECKS || '[]' }}
+          data_approved: ${{ vars.REVIEW_DATA_APPROVED }}
