@@ -120,10 +120,13 @@ Pinout
 -------
 
 .. image:: img/KIT_PSC3M5_EVK_Pinout.svg
-   :width: 600
+   :width: 100%
+   :alt: KIT-PSC3M5-EVK Rev 05 pinout showing all 12 expansion headers, USB ports at the bottom
 
-The board provides Arduino Uno R3-compatible headers. The Arduino pin
-mapping is:
+The diagram shows the board's hardware capabilities. The Arduino core exposes
+``A0``-``A5`` as analog inputs and supports PWM only on ``D3`` and ``D9``.
+
+The board provides Arduino Uno R3-compatible headers. The Arduino pin mapping is:
 
 .. list-table::
    :header-rows: 1
