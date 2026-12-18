@@ -24,9 +24,7 @@ Use Arduino IDE 2.x and install the platform through Arduino's Boards Manager.
    Infineon Boards* and *Tools > Port*:
 
    - PSOC™ Edge: *Infineon KIT-PSE84-AI (PSOC Edge E84)*
-   - PSOC™ Control: *Infineon KIT-PSC3M5-EVK (PSOC Control)*. Loader and
-     sketch are flashed through the onboard KitProg3 (CMSIS-DAP) programmer;
-     the port is only used for the Serial Monitor.
+   - PSOC™ Control: *Infineon KIT-PSC3M5-EVK (PSOC Control)*
 
 7. Flash the loader: *Tools > Burn Bootloader*.
 8. Open or write a sketch and click *Upload*.
