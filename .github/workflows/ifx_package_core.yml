@@ -524,9 +524,15 @@ jobs:
 
       - name: Install ottu
         run: |
-          python -m pip install --user --upgrade ottu
-          python -m pip show ottu
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          # Install into a throwaway venv instead of the ambient system
+          # python/pip: self-hosted runners vary by account and OS package
+          # state (e.g. an apt-packaged pip that imports the stdlib
+          # distutils module, removed in Python 3.12), so this keeps the
+          # install reproducible regardless of which runner picks up the job.
+          python3 -m venv "$RUNNER_TEMP/ottu-venv"
+          "$RUNNER_TEMP/ottu-venv/bin/pip" install --upgrade ottu
+          "$RUNNER_TEMP/ottu-venv/bin/pip" show ottu
+          echo "$RUNNER_TEMP/ottu-venv/bin" >> "$GITHUB_PATH"
 
       # Build the standalone PSoC Edge release package exactly as the release
       # workflow does (same archive filter and index template), so the tested
