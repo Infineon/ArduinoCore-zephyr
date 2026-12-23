@@ -1,7 +1,17 @@
 name: Sync main with upstream
 
 # Keeps the fork's main branch synchronized with arduino/ArduinoCore-zephyr's
-# main branch. Infineon-specific commits belong on the downstream branches.
+# main branch, then rebases the common Infineon branch (ifx-main) onto it.
+# Infineon-specific commits belong on the downstream branches, never on main.
+#
+# The ifx-main rebase is never force-pushed blind. A clean rebase is first
+# pushed to the disposable SYNC_BRANCH and opened as a PR into ifx-main, which
+# runs the normal ifx_build.yml/ifx_package_core.yml checks via their existing
+# pull_request triggers. Only once those pass does
+# promote_ifx_main_sync.yml fast-forward ifx-main to it (the PR then closes
+# itself as merged). A rebase conflict instead pushes a plain copy of main to
+# SYNC_BRANCH and leaves the PR open for manual conflict resolution - ifx-main
+# itself is left untouched either way until validated.
 
 on:
   schedule:
@@ -10,6 +20,10 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
+
+env:
+  SYNC_BRANCH: sync/ifx-main-pending
 
 jobs:
   sync:
@@ -45,34 +59,75 @@ jobs:
         run: echo "has_new_commits=${{ steps.sync.outputs.has_new_commits }}"
 
   # Rebase the common Infineon branch onto the synchronized fork mirror.
+  # A clean rebase only lands once it passes CI (see promote_ifx_main_sync.yml);
+  # a conflicting rebase opens a PR for manual resolution instead of failing.
   rebase-ifx-main:
     needs: sync
     if: ${{ github.repository != 'arduino/ArduinoCore-zephyr' }}
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_ACT_SYNCH_UPSTREAM }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: ifx-main
+          fetch-depth: 0
           token: ${{ secrets.GH_ACT_SYNCH_UPSTREAM }}
 
-      - name: Rebase ifx-main onto main
-        id: sync
-        uses: aormsby/Fork-Sync-With-Upstream-action@v3.4.1
-        with:
-          target_sync_branch: ifx-main
-          target_repo_token: ${{ secrets.GH_ACT_SYNCH_UPSTREAM }}
-          upstream_sync_branch: main
-          upstream_sync_repo: ${{ github.repository }}
-          git_config_pull_rebase: true
-          target_branch_push_args: '--force-with-lease'
+      - name: Skip if a sync PR is already in flight
+        id: existing
+        run: |
+          pr_number=$(gh pr list --repo "${{ github.repository }}" \
+            --head "$SYNC_BRANCH" --base ifx-main --state open \
+            --json number --jq '.[0].number // empty')
+          if [[ -n "$pr_number" ]]; then
+            echo "An open sync PR (#$pr_number) already exists; leaving it alone until it's resolved or merged."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: ifx-main sync result
-        if: steps.sync.outputs.has_new_commits == 'true'
-        run: echo "New commits were found to sync into ifx-main."
+      - name: Configure git identity
+        if: steps.existing.outputs.skip == 'false'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: ifx-main already up to date
-        if: steps.sync.outputs.has_new_commits == 'false'
-        run: echo "ifx-main was already up to date."
+      - name: Attempt to rebase ifx-main onto main
+        if: steps.existing.outputs.skip == 'false'
+        id: rebase
+        run: |
+          before=$(git rev-parse HEAD)
+          git fetch origin main
+          if git rebase FETCH_HEAD; then
+            echo "conflict=false" >> "$GITHUB_OUTPUT"
+            if [[ "$(git rev-parse HEAD)" == "$before" ]]; then
+              echo "ifx-main is already up to date with main; nothing to sync."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            git rebase --abort
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Show ifx-main sync status
-        run: echo "has_new_commits=${{ steps.sync.outputs.has_new_commits }}"
+      - name: Push rebased ifx-main for validation
+        if: steps.existing.outputs.skip == 'false' && steps.rebase.outputs.conflict == 'false' && steps.rebase.outputs.changed == 'true'
+        run: |
+          git push --force origin HEAD:refs/heads/$SYNC_BRANCH
+          gh pr create --repo "${{ github.repository }}" \
+            --base ifx-main --head "$SYNC_BRANCH" \
+            --title "Sync: rebase upstream main onto ifx-main" \
+            --body "Automated nightly rebase of \`ifx-main\` onto \`main\` completed with no conflicts. This PR runs the normal \`ifx_build.yml\`/\`ifx_package_core.yml\` checks against the rebased result; once they pass, *promote_ifx_main_sync.yml* fast-forwards \`ifx-main\` automatically and this PR closes itself. If a check fails, this stays open (with the failure visible) instead of landing a broken rebase."
+          echo "Pushed rebased ifx-main to $SYNC_BRANCH and opened a validation PR."
+
+      - name: Open a PR for manual conflict resolution
+        if: steps.existing.outputs.skip == 'false' && steps.rebase.outputs.conflict == 'true'
+        run: |
+          git push --force origin FETCH_HEAD:refs/heads/$SYNC_BRANCH
+          gh pr create --repo "${{ github.repository }}" \
+            --base ifx-main --head "$SYNC_BRANCH" \
+            --title "Sync: conflicts rebasing ifx-main onto main" \
+            --body "Automated nightly rebase of \`ifx-main\` onto \`main\` hit conflicts and could not proceed automatically. Please check out \`$SYNC_BRANCH\`, rebase (or merge) \`main\` into it, resolve the conflicts, and push the result here - or rebase \`ifx-main\` directly yourself and force-push it, then close this PR."
+          echo "Rebase conflicted; pushed a copy of main to $SYNC_BRANCH and opened a PR for manual resolution."

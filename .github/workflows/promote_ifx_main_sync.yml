@@ -1,0 +1,77 @@
+name: Promote validated ifx-main sync
+
+# Companion to sync_upstream_main.yml. Once that workflow pushes a clean
+# rebase of ifx-main onto main to the shared sync/ifx-main-pending branch and
+# opens it as a PR, the usual ifx_build.yml and ifx_package_core.yml checks
+# run against it automatically via their existing pull_request triggers. This
+# workflow watches those two workflows and, once both have succeeded for the
+# same commit, fast-forwards ifx-main to it - the PR then closes itself as
+# merged. If either check fails, ifx-main is left untouched and the PR stays
+# open (with the failing check visible) for manual follow-up instead of
+# landing a broken rebase.
+
+on:
+  workflow_run:
+    workflows:
+      - "Build native Zephyr samples (Infineon)"
+      - "Package, test and upload core (Infineon)"
+    types:
+      - completed
+
+permissions:
+  contents: write
+
+env:
+  SYNC_BRANCH: sync/ifx-main-pending
+
+concurrency:
+  group: promote-ifx-main-sync
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: ${{ github.repository != 'arduino/ArduinoCore-zephyr' && github.event.workflow_run.head_branch == 'sync/ifx-main-pending' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GH_ACT_SYNCH_UPSTREAM }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ifx-main
+          fetch-depth: 0
+          token: ${{ secrets.GH_ACT_SYNCH_UPSTREAM }}
+
+      - name: Check whether the pending sync commit is fully validated
+        id: status
+        run: |
+          git fetch origin "$SYNC_BRANCH"
+          sha=$(git rev-parse FETCH_HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+          # Both checks are matched by exact head SHA, not by check name, since
+          # ifx_package_core.yml fans out into many per-board job checks.
+          build=$(gh run list --repo "${{ github.repository }}" --workflow ifx_build.yml \
+            --branch "$SYNC_BRANCH" --json headSha,conclusion \
+            --jq "[.[] | select(.headSha == \"$sha\")][0].conclusion // empty")
+          package=$(gh run list --repo "${{ github.repository }}" --workflow ifx_package_core.yml \
+            --branch "$SYNC_BRANCH" --json headSha,conclusion \
+            --jq "[.[] | select(.headSha == \"$sha\")][0].conclusion // empty")
+
+          echo "ifx_build.yml concluded: ${build:-<not finished>}"
+          echo "ifx_package_core.yml concluded: ${package:-<not finished>}"
+
+          if [[ "$build" == "success" && "$package" == "success" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Fast-forward ifx-main to the validated commit
+        if: steps.status.outputs.ready == 'true'
+        run: |
+          if [[ "$(git rev-parse HEAD)" == "${{ steps.status.outputs.sha }}" ]]; then
+            echo "ifx-main is already at the validated commit; nothing to do."
+            exit 0
+          fi
+          git push --force-with-lease origin "${{ steps.status.outputs.sha }}:refs/heads/ifx-main"
+          echo "ifx-main fast-forwarded to the validated sync commit."
